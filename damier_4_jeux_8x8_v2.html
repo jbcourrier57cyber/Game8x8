@@ -1,0 +1,467 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head><meta name="ms-sp-authoring-source" content="agent"><style data-sp-site-theme>:root{--colorBrandBackground:#0078d4;--colorBrandBackgroundHover:#106ebe;--colorBrandBackground2:#eff6fc;--colorBrandForeground1:#0078d4;--colorNeutralForeground1:#323130;--colorNeutralForeground2:#605e5c;--colorNeutralForegroundOnBrand:#ffffff;--colorNeutralBackground1:#ffffff;--colorNeutralBackground2:#faf9f8;--colorNeutralStroke1:#d2d0ce;--fontFamily:'Segoe UI', 'Segoe UI Web (West European)', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;}</style><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le Damier aux 4 jeux — 8×8</title>
+<style>
+:root{--bg:#f4efe6;--fg:#2b2118;--card:#fffaf2;--acc:#8b4a1c;--muted:#7a6a58;--line:#e0d4c2}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1813;--fg:#f1e7d8;--card:#2a221b;--acc:#e0a060;--muted:#b9a68f;--line:#3d3228}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg)}
+header{text-align:center;padding:10px 8px 2px}
+header h1{margin:0;font-size:1.25rem;letter-spacing:.5px}
+header p{margin:2px 0 0;color:var(--muted);font-size:.8rem}
+nav#games{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px;max-width:560px;margin:auto}
+nav#games button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:6px 2px;font-size:.72rem;cursor:pointer;line-height:1.2}
+nav#games button b{display:block;font-size:1.3rem}
+nav#games button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+#subtabs{display:flex;gap:6px;justify-content:center;padding:0 8px 6px}
+#subtabs button{flex:1;max-width:180px;padding:8px;border-radius:20px;border:1px solid var(--acc);background:transparent;color:var(--acc);font-weight:600;cursor:pointer}
+#subtabs button.on{background:var(--acc);color:#fff}
+main{max-width:560px;margin:auto;padding:0 8px 30px}
+#rules{background:var(--card);border-radius:12px;padding:12px 16px;line-height:1.5;font-size:.95rem}
+#rules h2{margin:.2em 0 .4em;color:var(--acc)}
+#rules h3{margin:1em 0 .3em;font-size:1rem}
+#rules ul{padding-left:1.2em;margin:.3em 0}
+#rules .tip{background:var(--bg);border-left:4px solid var(--acc);padding:6px 10px;border-radius:6px;margin:10px 0}
+#status{text-align:center;font-weight:700;min-height:1.4em;margin:4px 0}
+#info{text-align:center;font-size:.85rem;color:var(--muted);min-height:1.2em;margin-bottom:6px}
+#boardWrap{display:flex;justify-content:center}
+#board{display:grid;grid-template-columns:14px repeat(8,1fr);grid-template-rows:14px repeat(8,1fr);gap:4px;width:min(96vw,440px);aspect-ratio:1/1;padding:8px;border-radius:12px;
+ background:linear-gradient(135deg,#c9955c,#a8713b 60%,#94602f);box-shadow:0 4px 14px rgba(0,0,0,.3);touch-action:manipulation}
+.lab{font-size:10px;color:#3b2410;display:flex;align-items:center;justify-content:center;font-weight:700}
+.cell{border-radius:50%;background:radial-gradient(circle at 50% 40%,#7d4f24,#a5703c 70%);box-shadow:inset 0 3px 5px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.25);
+ display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;min-width:0;min-height:0}
+.cell.tgt{outline:3px solid #3fd46b;outline-offset:-2px}
+.cell.tgt2{outline:3px dashed #3fb0d4;outline-offset:-2px}
+.cell.atk{outline:3px solid #ff3b3b;outline-offset:-2px}
+.cell.sel{outline:3px solid #ffd400;outline-offset:-2px}
+.cell.path{outline:3px solid #ff9a00;outline-offset:-2px}
+.cell.danger::after{content:"";position:absolute;inset:-1px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,40,40,.75)}
+.cell.last{box-shadow:inset 0 3px 5px rgba(0,0,0,.55),0 0 0 2px rgba(255,255,255,.7)}
+.m{width:80%;height:80%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(10px,3vw,15px);pointer-events:none}
+.m.w{background:radial-gradient(circle at 35% 30%,#fff,#e6e1d8 45%,#a9a196);color:#222;box-shadow:0 2px 3px rgba(0,0,0,.5)}
+.m.b{background:radial-gradient(circle at 35% 30%,#777,#2a2a2a 45%,#000);color:#fff;box-shadow:0 2px 3px rgba(0,0,0,.6)}
+.m.full{box-shadow:0 0 0 3px #ffb300,0 2px 3px rgba(0,0,0,.6)}
+#bar{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 4px}
+#die{font-size:46px;line-height:1;min-width:50px;text-align:center}
+#die.roll{animation:spin .45s ease-out}
+@keyframes spin{0%{transform:rotate(-200deg) scale(.4)}100%{transform:none}}
+#controls{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+button{touch-action:manipulation}
+button.c{padding:9px 14px;border-radius:10px;border:none;background:var(--acc);color:#fff;font-weight:600;font-size:.9rem;cursor:pointer}
+button.c.alt{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+button.c:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid #3fb0d4;outline-offset:2px}
+#opts{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+#opts select,#opts button{padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:.85rem;cursor:pointer}
+#toast{text-align:center;color:#d33;font-weight:600;min-height:1.2em;font-size:.85rem}
+#log{background:var(--card);border-radius:10px;padding:8px 12px;font-size:.8rem;max-height:190px;overflow:auto;line-height:1.45}
+#log div:first-child{font-weight:700}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎁 Le Damier aux 4 jeux</h1>
+  <p>Plateau 8×8 · billes noires et blanches · 1 dé — version de test V2</p>
+</header>
+<nav id="games">
+  <button type="button" data-g="1"><b>⚔️</b>Guerre & peste bubonique</button>
+  <button type="button" data-g="2"><b>🕊️</b>La Paix</button>
+  <button type="button" data-g="3"><b>🐺</b>La Meute</button>
+  <button type="button" data-g="4"><b>🦎</b>Langue du lézard</button>
+</nav>
+<div id="subtabs">
+  <button type="button" data-v="rules">📜 Règles</button>
+  <button type="button" data-v="play">🎲 Jouer</button>
+</div>
+<main>
+  <section id="rules"></section>
+  <section id="play">
+    <div id="status" aria-live="polite"></div>
+    <div id="info"></div>
+    <div id="boardWrap"><div id="board" role="grid" aria-label="Plateau"></div></div>
+    <div id="toast" aria-live="polite"></div>
+    <div id="bar"><div id="die" aria-label="dé"></div><div id="controls"></div></div>
+    <div id="opts">
+      <select id="mode" aria-label="Mode de jeu">
+        <option value="ai">Contre l'ordinateur (vous = ⚪)</option>
+        <option value="2p">2 joueurs sur le même écran</option>
+      </select>
+      <button type="button" id="undoBtn">↶ Annuler</button>
+      <button type="button" id="newBtn">⟳ Nouvelle partie</button>
+    </div>
+    <div id="log"></div>
+  </section>
+</main>
+
+<script>
+(function(){
+/* ================= Paramètres ================= */
+const N=8,NN=N*N;
+const CFG={
+ g1:{groups:8,per:2,lose:3,max:4},   // 16 billes par armée, 4 billes max par case
+ g2:{reserve:15,discordMax:5},
+ g3:{stones:16},
+ g4:{win:7}
+};
+/* ================= Utilitaires ================= */
+const $=s=>document.querySelector(s);
+const W=1,B=2,NAME={1:'Blancs ⚪',2:'Noirs ⚫'};
+const rnd=n=>Math.floor(Math.random()*n);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const DIE=['','⚀','⚁','⚂','⚃','⚄','⚅'];
+const COLS='ABCDEFGH';
+const R=i=>Math.floor(i/N),C=i=>i%N;
+const cn=i=>COLS[C(i)]+(N-R(i));
+function nb(i){const r=R(i),c=C(i),a=[];if(r>0)a.push(i-N);if(r<N-1)a.push(i+N);if(c>0)a.push(i-1);if(c<N-1)a.push(i+1);return a}
+const man=(a,b)=>Math.abs(R(a)-R(b))+Math.abs(C(a)-C(b));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const cloneB=b=>b.map(x=>({c:x.c,n:x.n}));
+const emptyBoard=()=>Array.from({length:NN},()=>({c:0,n:0}));
+function count(b,p){let t=0;for(const x of b)if(x.c===p)t+=x.n;return t}
+function minDist(b,i,col){let m=99;for(let j=0;j<NN;j++)if(b[j].c===col){const d=man(i,j);if(d<m)m=d}return m}
+const half=h=>(h%2?`${(h-1)/2}½`:`${h/2}`).replace(/^0½$/,'½');
+
+/* ================= État global ================= */
+let gameId=1,S=null,vsAI=true,hist=[],busy=false,token=0;
+let ui={sel:-1,qty:0,tongue:false,path:[]};
+const AIP=B;
+const isAI=p=>vsAI&&p===AIP;
+const GM=()=>GAMES[gameId];
+const resetUI=()=>{ui={sel:-1,qty:0,tongue:false,path:[]}};
+function log(t){S.log.unshift(t);if(S.log.length>100)S.log.pop()}
+function toast(t){$('#toast').textContent=t;clearTimeout(toast.h);toast.h=setTimeout(()=>$('#toast').textContent='',2400)}
+function act(fn){if(busy||S.over)return;hist.push(clone(S));if(hist.length>300)hist.shift();fn();resetUI();kick()}
+function kick(){render();if(!S.over&&!busy&&isAI(GM().actor(S)))runAI()}
+async function runAI(){busy=true;const tk=token;render();
+  while(!S.over&&isAI(GM().actor(S))){await sleep(600);if(tk!==token)return;GM().aiStep(S);render()}
+  busy=false;render()}
+function newGame(){token++;busy=false;hist=[];resetUI();S=GM().init();log('Nouvelle partie — les Blancs ⚪ commencent.');kick()}
+function undo(){if(busy||!hist.length)return;S=hist.pop();resetUI();render()}
+let lastDie=0;
+
+/* ================= JEU 1 : Guerre & peste bubonique =================
+   Mouvements comptés en demi-points : dé d => 2d demi-points.
+   Pas d'une pile complète de 4 billes = 1 demi-point (2× plus de pas), autre pas = 2 demi-points. */
+const MAX1=CFG.g1.max;
+const G1={
+ init(){const b=emptyBoard(),p=CFG.g1.per;
+  for(let c=0;c<N;c++){if(c%2===0){b[(N-1)*N+c]={c:W,n:p};b[N+c]={c:B,n:p}}else{b[(N-2)*N+c]={c:W,n:p};b[c]={c:B,n:p}}}
+  return{board:b,turn:W,phase:'roll',die:0,moves:0,over:false,log:[]}},
+ actor:s=>s.turn,
+ cost:q=>q===MAX1?1:2,
+ legal(s,from,to,q){const x=s.board[from],t=s.board[to];
+  if(x.c!==s.turn||q<1||q>x.n||!nb(from).includes(to))return false;
+  if(G1.cost(q)>s.moves)return false;
+  if(t.c===s.turn&&t.n+q>MAX1)return false;
+  return true},
+ anyMove(s){for(let i=0;i<NN;i++){const x=s.board[i];if(x.c!==s.turn)continue;
+   for(const j of nb(i))for(let q=1;q<=x.n;q++)if(G1.legal(s,i,j,q))return true}return false},
+ info(s){return `⚪ ${count(s.board,W)} billes · ⚫ ${count(s.board,B)} billes`+(s.phase==='move'?`<br>Mouvements restants : <b>${half(s.moves)}</b> (une pile de 4 entière avance de 2 cases par mouvement)`:'')},
+ roll(s){const d=1+rnd(6);s.die=d;
+  if(d===6){const l={1:0,2:0};for(const x of s.board){if(x.n>=2){const k=Math.floor(x.n/2);l[x.c]+=k;x.n-=k}}
+   log(`${NAME[s.turn]} : 🎲 6 — 🐀 PESTE BUBONIQUE ! Blancs −${l[1]}, Noirs −${l[2]}. Tour perdu.`);
+   if(!G1.check(s))G1.end(s)}
+  else{s.moves=d*2;s.phase='move';log(`${NAME[s.turn]} : 🎲 ${d} → ${d} mouvement(s) (soit ${d*2} pas pour une pile de 4).`);
+   if(!G1.anyMove(s)){log('Aucun mouvement possible.');G1.end(s)}}},
+ end(s){s.turn=3-s.turn;s.phase='roll';s.moves=0},
+ check(s){for(const p of [W,B]){const n=count(s.board,p);if(n<=CFG.g1.lose){s.over=true;s.result=`🏆 Victoire des ${NAME[3-p]} ! (il ne reste que ${n} bille(s) aux ${NAME[p]})`;log(s.result);return true}}return false},
+ combat(b,from,to,q){const p=b[from].c,t=b[to];
+  b[from].n-=q;if(b[from].n===0)b[from].c=0;
+  if(t.c===0||t.c===p){t.c=p;t.n+=q;return{type:'move'}}
+  const d=t.n;
+  if(q>d){t.c=p;t.n=q-1;if(!t.n)t.c=0;return{type:'win',k:d}}
+  if(q<d){t.n-=1;if(!t.n)t.c=0;return{type:'lose',k:q}}
+  t.n-=1;if(!t.n)t.c=0;if(q-1>0){b[from].c=p;b[from].n+=q-1}return{type:'tie'}},
+ move(s,from,to,q){const p=s.turn;const r=G1.combat(s.board,from,to,q);s.last=to;
+  let t=`${NAME[p]} : ${q} bille(s) ${cn(from)}→${cn(to)}`;
+  if(r.type==='win')t+=` ⚔️ victoire ! ${r.k} ennemi(s) tué(s), 1 perte d'usure`;
+  else if(r.type==='lose')t+=` ⚔️ défaite… ${r.k} bille(s) perdue(s), le défenseur perd 1`;
+  else if(r.type==='tie')t+=` ⚔️ égalité : −1 de chaque côté, l'attaquant recule`;
+  log(t+'.');s.moves-=G1.cost(q);if(G1.check(s))return;
+  if(s.moves<=0||!G1.anyMove(s))G1.end(s)},
+ ev(b,p){const o=3-p;let v=(count(b,p)-count(b,o))*10;const mine=[],th=[];
+  for(let i=0;i<NN;i++){if(b[i].c===p)mine.push(i);else if(b[i].c===o)th.push(i)}
+  for(const i of mine){const n=b[i].n;v-=Math.floor(n/2)*1.8;
+   for(const j of nb(i)){const y=b[j];if(y.c===o&&y.n>n){v-=n*6;break}}
+   let md=99;for(const j of th){const d=man(i,j);if(d<md)md=d}if(md<99)v-=md*0.35}
+  for(const i of th){const n=b[i].n;v+=Math.floor(n/2)*1.8;
+   for(const j of nb(i)){const y=b[j];if(y.c===p&&y.n>n){v+=n*2.5;break}}}
+  return v},
+ aiStep(s){if(s.phase==='roll'){G1.roll(s);lastDie=1;return}
+  const p=s.turn,cur=G1.ev(s.board,p);let best=null,bs=-1e9;
+  for(let i=0;i<NN;i++){const x=s.board[i];if(x.c!==p)continue;
+   for(let q=1;q<=x.n;q++)for(const j of nb(i)){if(!G1.legal(s,i,j,q))continue;
+    const b=cloneB(s.board);G1.combat(b,i,j,q);const v=G1.ev(b,p)+(q===MAX1?0.3:0)+Math.random()*0.4;if(v>bs){bs=v;best=[i,j,q]}}}
+  if(!best||bs<cur-0.3){log(`${NAME[p]} terminent leur tour.`);G1.end(s);return}
+  G1.move(s,...best)},
+ click(s,i){if(s.phase!=='move')return;const x=s.board[i];
+  if(ui.sel===i){resetUI();render();return}
+  if(ui.sel>=0&&nb(ui.sel).includes(i)){const f=ui.sel,q=ui.qty;
+   if(!G1.legal(s,f,i,q)){const t=s.board[i];
+    toast(t.c===s.turn&&t.n+q>MAX1?`Maximum ${MAX1} billes par case.`:'Plus assez de mouvements pour ce déplacement.');return}
+   act(()=>G1.move(S,f,i,q));
+   if(!S.over&&S.phase==='move'&&S.board[i].c===S.turn){ui.sel=i;ui.qty=S.board[i].n;render()}return}
+  if(x.c===s.turn){ui.sel=i;ui.qty=x.n;render();return}
+  resetUI();render()},
+ marks(s){const m={};if(ui.sel>=0){m[ui.sel]='sel';for(const j of nb(ui.sel)){if(!G1.legal(s,ui.sel,j,ui.qty))continue;const y=s.board[j];m[j]=(y.c&&y.c!==s.turn)?'atk':'tgt'}}return m},
+ full:(s,i)=>s.board[i].n===MAX1,
+ controls(s){if(s.phase==='roll')return[{l:'🎲 Lancer le dé',f:()=>{lastDie=1;act(()=>G1.roll(S))}}];
+  const a=[];if(ui.sel>=0){const n=s.board[ui.sel].n;
+   a.push({l:'−',alt:1,f:()=>{ui.qty=Math.max(1,ui.qty-1);render()},d:ui.qty<=1});
+   a.push({l:`${ui.qty} / ${n} billes`+(ui.qty===MAX1?' ⚡':''),alt:1,d:1});
+   a.push({l:'+',alt:1,f:()=>{ui.qty=Math.min(n,ui.qty+1);render()},d:ui.qty>=n})}
+  a.push({l:'✋ Terminer le tour',f:()=>act(()=>{log(`${NAME[S.turn]} terminent leur tour.`);G1.end(S)})});return a},
+ hint(s){return s.phase==='roll'?'Lancez le dé.':(ui.sel<0?'Touchez une de vos piles (anneau doré = pile de 4, déplacement ×2).':'Choisissez la quantité puis touchez une case voisine (rouge = attaque).')}
+};
+
+/* ================= JEU 2 : La Paix (coopératif) ================= */
+function routeCost(b,dir){const D=new Array(NN).fill(1e9),q=[];
+ for(let k=0;k<N;k++){const i=dir==='WE'?k*N:k;const w=b[i].c?0:1;if(w<D[i]){D[i]=w;w?q.push(i):q.unshift(i)}}
+ while(q.length){const i=q.shift();for(const j of nb(i)){const w=b[j].c?0:1;if(D[i]+w<D[j]){D[j]=D[i]+w;w?q.push(j):q.unshift(j)}}}
+ let m=1e9;for(let k=0;k<N;k++){const i=dir==='WE'?k*N+N-1:(N-1)*N+k;if(D[i]<m)m=D[i]}return m}
+const G2={
+ init(){const b=emptyBoard(),h=N/2;b[(h-1)*N+h-1]={c:W,n:1};b[h*N+h]={c:B,n:1};
+  return{board:b,turn:W,phase:'roll',die:0,toPlace:0,placer:W,discord:0,reserve:{1:CFG.g2.reserve,2:CFG.g2.reserve},over:false,log:[]}},
+ actor:s=>s.phase==='place'?s.placer:s.turn,
+ legal(s,p){if(s.reserve[p]<=0)return[];const r=[];for(let i=0;i<NN;i++){if(s.board[i].c)continue;if(nb(i).some(j=>s.board[j].c===3-p))r.push(i)}return r},
+ info(s){const M=CFG.g2.discordMax;return `Discorde : ${'🔥'.repeat(s.discord)}${'▫️'.repeat(Math.max(0,M-s.discord))} (${s.discord}/${M})<br>Route Ouest→Est : <b>${routeCost(s.board,'WE')}</b> case(s) manquante(s) · Route Nord→Sud : <b>${routeCost(s.board,'NS')}</b><br>Réserves ⚪ ${s.reserve[1]} · ⚫ ${s.reserve[2]}`+(s.phase==='place'?` · <b>${NAME[s.placer]} : ${s.toPlace} bille(s) à poser</b>`:'')},
+ roll(s){const d=1+rnd(6);s.die=d;const p=s.turn;
+  if(d===6){s.discord++;const rem=G2.removeEnd(s);
+   log(`${NAME[p]} : 🎲 6 — 🔥 la Discorde frappe (${s.discord}/${CFG.g2.discordMax})`+(rem>=0?` et retire la bille ${cn(rem)}.`:'.'));
+   if(s.discord>=CFG.g2.discordMax){s.over=true;s.result='💔 La Discorde l\'emporte… défaite commune.';log(s.result);return}
+   G2.end(s);return}
+  if(d===5){s.placer=3-p;s.toPlace=1;log(`${NAME[p]} : 🎲 5 — c'est le partenaire (${NAME[3-p]}) qui pose 1 bille.`)}
+  else{s.placer=p;s.toPlace=d<=2?1:2;log(`${NAME[p]} : 🎲 ${d} → ${s.toPlace} bille(s) à poser.`)}
+  s.phase='place';if(!G2.legal(s,s.placer).length){log('Aucune case possible : tour passé.');G2.end(s)}},
+ removeEnd(s){const b=s.board;let min=9,c=[];
+  for(let i=0;i<NN;i++){if(!b[i].c)continue;if(count(b,b[i].c)<=1)continue;const d=nb(i).filter(j=>b[j].c).length;if(d<min){min=d;c=[i]}else if(d===min)c.push(i)}
+  if(!c.length)return-1;const i=c[rnd(c.length)];s.reserve[b[i].c]++;b[i]={c:0,n:0};return i},
+ place(s,i){const p=s.placer;s.board[i]={c:p,n:1};s.reserve[p]--;s.toPlace--;s.last=i;log(`${NAME[p]} posent en ${cn(i)}.`);
+  if(routeCost(s.board,'WE')===0&&routeCost(s.board,'NS')===0){s.over=true;s.result='🕊️ VICTOIRE COMMUNE ! Les deux routes de la paix sont tracées.';log(s.result);return}
+  if(s.toPlace<=0||!G2.legal(s,p).length)G2.end(s)},
+ end(s){s.turn=3-s.turn;s.phase='roll';s.toPlace=0;
+  if(!G2.legal(s,1).length&&!G2.legal(s,2).length){s.over=true;s.result='💔 Plus aucune bille ne peut être posée… défaite commune.';log(s.result)}},
+ aiStep(s){if(s.phase==='roll'){G2.roll(s);lastDie=1;return}
+  const p=s.placer,L=G2.legal(s,p);let bi=-1,bs=-1e9;
+  for(const i of L){s.board[i]={c:p,n:1};const v=-(routeCost(s.board,'WE')+routeCost(s.board,'NS'))*10+nb(i).filter(j=>s.board[j].c).length*0.6+Math.random()*0.5;s.board[i]={c:0,n:0};if(v>bs){bs=v;bi=i}}
+  if(bi<0){G2.end(s);return}G2.place(s,bi)},
+ click(s,i){if(s.phase!=='place')return;if(G2.legal(s,s.placer).includes(i))act(()=>G2.place(S,i));else toast('Case interdite : elle doit toucher une bille de l\'autre couleur.')},
+ marks(s){const m={};if(s.phase==='place'&&!isAI(s.placer))for(const i of G2.legal(s,s.placer))m[i]='tgt';return m},
+ controls(s){if(s.phase==='roll')return[{l:'🎲 Lancer le dé',f:()=>{lastDie=1;act(()=>G2.roll(S))}}];return[]},
+ hint(s){return s.phase==='roll'?`${NAME[s.turn]} : lancez le dé.`:`${NAME[s.placer]} : posez une bille sur une case verte.`}
+};
+
+/* ================= JEU 3 : La Meute en chasse ================= */
+function group(b,i){const col=b[i].c,seen=new Set([i]),st=[i],libs=new Set();
+ while(st.length){const x=st.pop();for(const j of nb(x)){if(!b[j].c)libs.add(j);else if(b[j].c===col&&!seen.has(j)){seen.add(j);st.push(j)}}}
+ return{stones:[...seen],libs:libs.size}}
+const key=b=>b.map(x=>x.c).join('');
+function tryPlace3(s,i,p){const b=s.board;if(b[i].c||s.reserve[p]<=0)return null;
+ const nbd=cloneB(b);nbd[i]={c:p,n:1};let cap=0;
+ for(const j of nb(i)){if(nbd[j].c===3-p){const g=group(nbd,j);if(g.libs===0)for(const k of g.stones){nbd[k]={c:0,n:0};cap++}}}
+ if(!cap&&group(nbd,i).libs===0)return null;
+ if(s.prevKey&&key(nbd)===s.prevKey)return null;
+ return{b:nbd,cap}}
+const G3={
+ init(){return{board:emptyBoard(),turn:W,reserve:{1:CFG.g3.stones,2:CFG.g3.stones},cap:{1:0,2:0},passes:0,prevKey:null,over:false,log:[]}},
+ actor:s=>s.turn,
+ moves(s,p){const r=[];for(let i=0;i<NN;i++){const t=tryPlace3(s,i,p);if(t)r.push([i,t])}return r},
+ score(b,cap,p){let st=0,t=0;for(let i=0;i<NN;i++){if(b[i].c===p)st++;else if(!b[i].c){const ns=nb(i);if(ns.filter(j=>b[j].c===p).length>ns.length/2)t++}}return{st,cap,t,tot:st+cap+t}},
+ info(s){const a=G3.score(s.board,s.cap[1],1),b=G3.score(s.board,s.cap[2],2);
+  return `⚪ ${a.tot} pts (${a.st} posées + ${a.cap} capturées + ${a.t} territoire) · réserve ${s.reserve[1]}<br>⚫ ${b.tot} pts (${b.st} posées + ${b.cap} capturées + ${b.t} territoire) · réserve ${s.reserve[2]}`},
+ play(s,i,t){const p=s.turn;s.prevKey=key(s.board);s.board=t.b;s.reserve[p]--;s.cap[p]+=t.cap;s.passes=0;s.last=i;
+  log(`${NAME[p]} posent en ${cn(i)}`+(t.cap?` — 🐺 capture de ${t.cap} bille(s) !`:'.'));G3.next(s)},
+ pass(s){s.passes++;s.prevKey=null;log(`${NAME[s.turn]} passent.`);G3.next(s)},
+ next(s){if(s.passes>=2||(s.reserve[1]===0&&s.reserve[2]===0)){G3.finish(s);return}
+  s.turn=3-s.turn;
+  if(s.reserve[s.turn]===0||!G3.moves(s,s.turn).length){log(`${NAME[s.turn]} ne peuvent plus poser : passe automatique.`);s.passes++;s.prevKey=null;
+   if(s.passes>=2){G3.finish(s);return}s.turn=3-s.turn}},
+ finish(s){s.over=true;const a=G3.score(s.board,s.cap[1],1).tot,b=G3.score(s.board,s.cap[2],2).tot;
+  s.result=a===b?`🤝 Égalité ${a} – ${b} !`:`🏆 Victoire des ${NAME[a>b?1:2]} : ${a} – ${b}`;log('Fin de partie. '+s.result)},
+ ev(b,p,cp,co){const o=3-p;let v=G3.score(b,cp,p).tot-G3.score(b,co,o).tot;const seen=new Set();
+  for(let i=0;i<NN;i++){if(!b[i].c||seen.has(i))continue;const g=group(b,i);g.stones.forEach(k=>seen.add(k));const n=g.stones.length,own=b[i].c===p;
+   if(g.libs===1)v+=own?-n*5:n*3;else if(g.libs===2)v+=own?-n*0.8:n*0.5}
+  return v},
+ aiStep(s){const p=s.turn,o=3-p,mv=G3.moves(s,p);
+  const curA=G3.score(s.board,s.cap[p],p).tot,curO=G3.score(s.board,s.cap[o],o).tot;
+  if(!mv.length||(s.passes===1&&curA>curO)){G3.pass(s);return}
+  let best=null,bs=-1e9;const h=(N-1)/2;
+  for(const [i,t] of mv){const v=G3.ev(t.b,p,s.cap[p]+t.cap,s.cap[o])-0.05*(Math.abs(R(i)-h)+Math.abs(C(i)-h))+Math.random()*0.3;if(v>bs){bs=v;best=[i,t]}}
+  G3.play(s,best[0],best[1])},
+ click(s,i){if(s.board[i].c)return;const t=tryPlace3(s,i,s.turn);if(!t){toast('Coup interdit (suicide ou répétition de position).');return}act(()=>G3.play(S,i,t))},
+ marks(){return{}},
+ controls(){return[{l:'Passer',alt:1,f:()=>act(()=>G3.pass(S))}]},
+ hint(){return 'Touchez une case vide pour poser une bille.'}
+};
+
+/* ================= JEU 4 : La Langue du lézard =================
+   Piles sans limite. Ramper / se regrouper = toute la pile se déplace d'une case.
+   Langue : pile de N billes -> ligne de N cases (1 reste, N-1 avancent). */
+const BUDGET=20000;
+// tips(b,from) : Map case-pointe -> un chemin valide (recherche bornée pour les grosses piles)
+function tongueTips(b,from){const p=b[from].c,L=b[from].n-1,res=new Map();if(L<1)return res;
+ const path=[],used=new Set([from]);let nodes=0;
+ (function dfs(cur){if(nodes++>BUDGET)return;for(const j of nb(cur)){if(used.has(j))continue;const x=b[j];
+  if(path.length===L-1){if((x.c===0||x.c===3-p)&&!res.has(j))res.set(j,[...path,j])}
+  else if(x.c===0){used.add(j);path.push(j);dfs(j);path.pop();used.delete(j)}}})(from);
+ return res}
+// existe-t-il une complétion depuis le préfixe ?
+function canComplete(b,from,prefix){const p=b[from].c,L=b[from].n-1;const used=new Set([from,...prefix]);let nodes=0;
+ const cur0=prefix.length?prefix[prefix.length-1]:from;
+ if(prefix.length===L){return true}
+ return (function dfs(cur,len){if(nodes++>BUDGET)return false;for(const j of nb(cur)){if(used.has(j))continue;const x=b[j];
+  if(len===L-1){if(x.c===0||x.c===3-p)return true}
+  else if(x.c===0){used.add(j);if(dfs(j,len+1))return true;used.delete(j)}}return false})(cur0,prefix.length)}
+const G4={
+ init(){const b=emptyBoard();for(const r of [0,1,N-2,N-1])for(let c=1;c<N-1;c++)b[r*N+c]={c:r<N/2?B:W,n:1};return{board:b,turn:W,eaten:{1:0,2:0},over:false,log:[]}},
+ actor:s=>s.turn,
+ actions(b,p){const A=[];for(let i=0;i<NN;i++){const x=b[i];if(x.c!==p)continue;
+  for(const j of nb(i)){const y=b[j];if(!y.c)A.push({t:'ramp',f:i,to:j});else if(y.c===p)A.push({t:'reg',f:i,to:j})}
+  if(x.n>=2)for(const path of tongueTips(b,i).values())A.push({t:'tongue',f:i,path})}return A},
+ apply(b,a){const p=b[a.f].c;
+  if(a.t==='ramp'){b[a.to]={c:p,n:b[a.f].n};b[a.f]={c:0,n:0};return 0}
+  if(a.t==='reg'){b[a.to].n+=b[a.f].n;b[a.f]={c:0,n:0};return 0}
+  const tip=a.path[a.path.length-1];const e=(b[tip].c&&b[tip].c!==p)?b[tip].n:0;b[a.f].n=1;for(const j of a.path)b[j]={c:p,n:1};return e},
+ do(s,a){const p=s.turn;const mv=s.board[a.f].n;const e=G4.apply(s.board,a);s.eaten[p]+=e;
+  if(a.t==='ramp'){s.last=a.to;log(`${NAME[p]} rampent ${cn(a.f)}→${cn(a.to)} (${mv} bille${mv>1?'s':''}).`)}
+  else if(a.t==='reg'){s.last=a.to;log(`${NAME[p]} se regroupent ${cn(a.f)}→${cn(a.to)} (pile de ${s.board[a.to].n}).`)}
+  else{s.last=a.path[a.path.length-1];log(`${NAME[p]} 🦎 détendent la langue ${cn(a.f)}→${a.path.map(cn).join('→')}`+(e?` et MANGENT ${e} bille(s) !`:'.'))}
+  if(s.eaten[p]>=CFG.g4.win){s.over=true;s.result=`🏆 Victoire des ${NAME[p]} : ${CFG.g4.win} billes mangées !`;log(s.result);return}
+  s.turn=3-p;if(!G4.actions(s.board,s.turn).length){s.over=true;s.result=`🏆 Victoire des ${NAME[p]} : l'adversaire ne peut plus bouger.`;log(s.result)}},
+ threatCells(b,att){const hit=new Set();for(let i=0;i<NN;i++){if(b[i].c===att&&b[i].n>=2)for(const t of tongueTips(b,i).keys()){if(b[t].c===3-att)hit.add(t)}}return hit},
+ threat(b,att){let v=0;for(const j of G4.threatCells(b,att))v+=b[j].n;return v},
+ ev(b,p,ed){const o=3-p;let v=ed*20-G4.threat(b,o)*15+G4.threat(b,p)*4;
+  for(let i=0;i<NN;i++){if(b[i].c!==p)continue;const n=b[i].n;if(n>=2)v+=Math.min(n,5)*0.8-Math.max(0,n-5)*0.5;v-=0.08*minDist(b,i,o)}return v},
+ aiStep(s){const p=s.turn,o=3-p;let best=null,bs=-1e9;
+  for(const a of G4.actions(s.board,p)){const b=cloneB(s.board);const e=G4.apply(b,a);
+   let v=G4.ev(b,p,s.eaten[p]+e-s.eaten[o])+Math.random()*0.3;if(s.eaten[p]+e>=CFG.g4.win)v+=1e4;if(v>bs){bs=v;best=a}}
+  if(best)G4.do(s,best)},
+ nextT(b,from,path){const used=new Set([from,...path]),cur=path.length?path[path.length-1]:from,L=b[from].n-1,p=b[from].c,r=[];
+  for(const j of nb(cur)){if(used.has(j))continue;const x=b[j];
+   if(path.length===L-1){if(x.c===0||x.c===3-p)r.push(j)}
+   else if(x.c===0&&canComplete(b,from,[...path,j]))r.push(j)}return r},
+ click(s,i){const b=s.board,p=s.turn;
+  if(ui.tongue){if(G4.nextT(b,ui.sel,ui.path).includes(i)){ui.path.push(i);
+    if(ui.path.length===b[ui.sel].n-1){const a={t:'tongue',f:ui.sel,path:[...ui.path]};act(()=>G4.do(S,a))}else render()}
+   else toast('Case impossible pour la langue.');return}
+  if(ui.sel===i){resetUI();render();return}
+  if(ui.sel>=0&&nb(ui.sel).includes(i)){const y=b[i],f=ui.sel;
+   if(!y.c){act(()=>G4.do(S,{t:'ramp',f,to:i}));return}
+   if(y.c===p){act(()=>G4.do(S,{t:'reg',f,to:i}));return}}
+  if(b[i].c===p){resetUI();ui.sel=i;render();return}
+  resetUI();render()},
+ marks(s){const m={},b=s.board;
+  if(!isAI(s.turn))for(const j of G4.threatCells(b,3-s.turn))m[j]='danger';
+  if(ui.sel>=0){m[ui.sel]='sel';
+   if(ui.tongue){ui.path.forEach(j=>m[j]='path');for(const j of G4.nextT(b,ui.sel,ui.path))m[j]=b[j].c?'atk':'tgt'}
+   else for(const j of nb(ui.sel)){const y=b[j];if(!y.c)m[j]='tgt';else if(y.c===s.turn)m[j]='tgt2'}}
+  return m},
+ info(s){return `Billes mangées : ⚪ <b>${s.eaten[1]}</b>/${CFG.g4.win} · ⚫ <b>${s.eaten[2]}</b>/${CFG.g4.win} · sur le plateau ⚪ ${count(s.board,1)} · ⚫ ${count(s.board,2)}`},
+ controls(s){const a=[];if(ui.sel>=0&&s.board[ui.sel].n>=2){
+   if(!ui.tongue)a.push({l:`🦎 Détendre la langue (${s.board[ui.sel].n} cases)`,d:!tongueTips(s.board,ui.sel).size,f:()=>{ui.tongue=true;ui.path=[];render()}});
+   else a.push({l:'✖ Rentrer la langue',alt:1,f:()=>{ui.tongue=false;ui.path=[];render()}})}return a},
+ hint(){if(ui.tongue)return 'Tracez la langue case par case (orange = trajet, rouge = proie).';
+  return ui.sel<0?'Touchez une de vos billes/piles. Anneau rouge = vos billes menacées.':'Vert = ramper · Bleu pointillé = rejoindre une pile amie (toute la pile bouge) · ou détendre la langue.'}
+};
+const GAMES={1:G1,2:G2,3:G3,4:G4};
+
+/* ================= Règles ================= */
+const RULES={
+1:`<h2>⚔️ Guerre & peste bubonique</h2>
+<p><b>2 joueurs · 16 billes chacun · 1 dé · plateau 8×8.</b> Deux armées s'affrontent. Les grosses troupes gagnent les batailles et marchent plus vite… mais la peste frappe les troupes trop serrées.</p>
+<h3>Mise en place</h3><p>Chaque armée place <b>8 groupes de 2 billes</b> sur ses 2 premières rangées, une case sur deux (en quinconce). Les Blancs commencent.</p>
+<h3>Tour de jeu</h3><p>Lancez le dé :</p><ul>
+<li><b>1 à 5</b> : vous disposez d'autant de <b>mouvements</b>. Un mouvement = déplacer tout ou partie d'une pile d'<b>une case</b> (haut, bas, gauche, droite). Une même pile peut bouger plusieurs fois.</li>
+<li><b>6 — 🐀 Peste bubonique !</b> Sur tout le plateau et pour les deux armées, chaque pile de 2 billes ou plus perd la moitié de ses billes (arrondi à l'inférieur). Les billes seules sont épargnées. Le lanceur perd son tour.</li></ul>
+<p>Vous pouvez arrêter vos mouvements avant d'avoir tout utilisé.</p>
+<h3>Taille des piles</h3><ul>
+<li>Une case contient <b>au maximum 4 billes</b>.</li>
+<li><b>⚡ Pile de 4 = marche forcée</b> : une pile complète de 4 billes qui se déplace entière avance <b>2 fois plus</b>. Exemple : avec un dé à 2, elle peut avancer de 4 cases. (Chaque case parcourue par une pile de 4 ne coûte qu'un demi-mouvement.)</li></ul>
+<h3>Bataille</h3><p>Entrer sur une case ennemie déclenche une bataille :</p><ul>
+<li>La troupe la plus nombreuse détruit l'autre et perd <b>1 bille d'usure</b>.</li>
+<li>Égalité : chacun perd 1 bille, l'attaquant reste sur sa case de départ.</li></ul>
+<h3>Victoire</h3><p>Gagnez quand l'adversaire n'a plus que <b>3 billes ou moins</b>.</p>
+<div class="tip">💡 Une pile de 4 est rapide et redoutable… mais la peste la réduit à 2 d'un coup. Foncez, frappez, puis dispersez-vous.</div>
+<h3>À l'écran</h3><p>Lancez le dé, touchez une pile, réglez la quantité avec − / +, puis touchez une case voisine (rouge = attaque). Anneau doré = pile de 4.</p>`,
+2:`<h2>🕊️ La Paix : ensemble on est plus fort</h2>
+<p><b>Jeu coopératif à 2 · 16 billes chacun · 1 dé · plateau 8×8.</b> Les deux joueurs gagnent ou perdent ensemble contre la <b>Discorde</b>.</p>
+<h3>Mise en place</h3><p>Une bille blanche (D5) et une bille noire (E4) au centre du plateau, en diagonale. Le reste des billes forme les réserves (15 chacun).</p>
+<h3>Règle d'or</h3><p>Une bille ne peut être posée que sur une case vide <b>qui touche (haut, bas, gauche, droite) une bille de l'autre couleur</b>. Personne n'avance sans l'autre.</p>
+<h3>Tour de jeu</h3><p>Le joueur actif lance le dé :</p><ul>
+<li><b>1 ou 2</b> : il pose 1 bille.</li><li><b>3 ou 4</b> : il pose 2 billes.</li>
+<li><b>5</b> : son partenaire pose 1 bille à sa place.</li>
+<li><b>6</b> : 🔥 la Discorde gagne 1 point et retire une bille « en bout de chaîne » (celle qui a le moins de voisines). La bille retourne dans la réserve de son propriétaire.</li></ul>
+<h3>Parler, oui… mais pas trop</h3><p>Interdit de montrer ou de nommer une case. On peut seulement parler d'intentions (« je vais vers le nord »).</p>
+<h3>Victoire commune</h3><p>Relier par des billes (toutes couleurs) <b>le bord ouest au bord est</b> ET <b>le bord nord au bord sud</b> avant que la Discorde atteigne <b>5 points</b>.</p>
+<div class="tip">💡 Une chaîne fine est fragile : la Discorde retire les bouts. Épaississez les points faibles.</div>
+<h3>À l'écran</h3><p>Contre l'ordinateur, il joue votre partenaire ⚫. Les cases vertes sont celles où vous pouvez poser.</p>`,
+3:`<h2>🐺 La Meute en chasse</h2>
+<p><b>2 joueurs · 16 billes chacun · sans dé · plateau 8×8.</b> Un jeu d'encerclement inspiré du go.</p>
+<h3>Tour de jeu</h3><p>À son tour, on pose <b>1 bille</b> sur une case vide, ou on <b>passe</b>. Les Blancs commencent.</p>
+<h3>Meute et capture</h3><ul>
+<li>Des billes de même couleur qui se touchent (haut, bas, gauche, droite) forment une <b>meute</b>.</li>
+<li>Une meute qui n'a <b>plus aucune case vide voisine</b> est encerclée : elle est capturée et sort du plateau.</li></ul>
+<h3>Interdits</h3><ul><li>Se placer là où sa propre meute serait encerclée, sauf si ce coup capture des billes adverses.</li>
+<li>Recréer exactement la position d'avant le dernier coup adverse.</li></ul>
+<h3>Fin et score</h3><p>La partie s'arrête quand les deux joueurs passent l'un après l'autre, ou quand toutes les billes sont posées. Chacun compte :</p><ul>
+<li>+1 par bille sur le plateau ;</li><li>+1 par bille adverse capturée ;</li>
+<li>+1 par case vide dont <b>plus de la moitié des voisines</b> sont de sa couleur (territoire).</li></ul>
+<div class="tip">💡 Avec 16 billes seulement, chaque bille compte : chassez en meute, mais gardez des « respirations ».</div>`,
+4:`<h2>🦎 La Langue du lézard</h2>
+<p><b>2 joueurs · 12 billes chacun · sans dé · plateau 8×8.</b> Le lézard se ramasse… puis frappe avec le bout de sa langue.</p>
+<h3>Mise en place</h3><p>Chaque joueur place 12 billes sur ses 2 premières rangées, colonnes B à G (6 + 6). Les Blancs commencent.</p>
+<h3>À son tour, une seule action</h3><ul>
+<li><b>Ramper</b> : déplacer une bille ou une <b>pile entière</b> d'une case vers une case <b>vide</b> (haut, bas, gauche, droite).</li>
+<li><b>Se regrouper</b> : déplacer une bille ou une <b>pile entière</b> sur une case voisine contenant déjà vos billes : les deux piles fusionnent. <b>Pas de limite</b> au nombre de billes sur une case.</li>
+<li><b>Détendre la langue</b> : une pile de N billes (N ≥ 2) se déploie en une ligne de N cases : 1 bille reste sur place, les autres avancent case par case, tout droit ou en zigzag, sans repasser par une case.
+ Les cases traversées doivent être vides. Si le <b>bout de la langue</b> arrive sur une case ennemie, il <b>mange toutes les billes</b> qui s'y trouvent.</li></ul>
+<h3>Victoire</h3><p>Le premier qui a mangé <b>7 billes</b> adverses gagne (ou si l'adversaire ne peut plus bouger).</p>
+<div class="tip">💡 Plus la pile est grosse, plus la langue porte loin… mais c'est aussi un repas énorme pour l'adversaire, et après l'attaque vos billes sont toutes isolées.</div>
+<h3>À l'écran</h3><p>Touchez une pile, puis : case verte = ramper, case bleue = rejoindre une pile amie, bouton 🦎 = langue. Un anneau rouge signale vos billes menacées.</p>`
+};
+
+/* ================= Rendu ================= */
+const cells=[];
+function buildBoard(){const bd=$('#board');bd.innerHTML='';bd.appendChild(Object.assign(document.createElement('div'),{className:'lab'}));
+ for(let c=0;c<N;c++){const l=document.createElement('div');l.className='lab';l.textContent=COLS[c];bd.appendChild(l)}
+ for(let r=0;r<N;r++){const l=document.createElement('div');l.className='lab';l.textContent=N-r;bd.appendChild(l);
+  for(let c=0;c<N;c++){const i=r*N+c,el=document.createElement('div');el.className='cell';el.setAttribute('role','gridcell');el.setAttribute('aria-label',cn(i));
+   el.addEventListener('click',()=>{if(busy||S.over||isAI(GM().actor(S)))return;GM().click(S,i)});cells.push(el);bd.appendChild(el)}}}
+function render(){const g=GM(),b=S.board,mk=g.marks(S);
+ for(let i=0;i<NN;i++){const x=b[i];cells[i].className='cell'+(mk[i]?' '+mk[i]:'')+(S.last===i&&!mk[i]?' last':'');
+  const full=g.full&&x.c&&g.full(S,i)?' full':'';
+  cells[i].innerHTML=x.c?`<div class="m ${x.c===W?'w':'b'}${full}">${x.n>1?x.n:''}</div>`:''}
+ const actor=g.actor(S);
+ $('#status').innerHTML=S.over?S.result:(busy||isAI(actor)?'🤖 L\'ordinateur joue…':(gameId===2?'🤝 ':'')+`À ${vsAI?'vous':'jouer'} : ${NAME[actor]} — <span style="font-weight:400">${g.hint(S)}</span>`);
+ $('#info').innerHTML=g.info(S);
+ const d=$('#die');const showDie=gameId<=2;d.classList.toggle('hide',!showDie);
+ if(showDie){d.textContent=S.die?DIE[S.die]:'🎲';if(lastDie){d.classList.remove('roll');void d.offsetWidth;d.classList.add('roll');lastDie=0}}
+ const ct=$('#controls');ct.innerHTML='';const lock=busy||S.over||isAI(actor);
+ for(const c of g.controls(S)){const bt=document.createElement('button');bt.type='button';bt.className='c'+(c.alt?' alt':'');bt.textContent=c.l;bt.disabled=lock||!!c.d||!c.f;if(c.f)bt.addEventListener('click',c.f);ct.appendChild(bt)}
+ $('#undoBtn').disabled=busy||!hist.length;
+ $('#log').innerHTML=S.log.map(t=>`<div>${t}</div>`).join('')}
+function setView(v){$('#rules').classList.toggle('hide',v!=='rules');$('#play').classList.toggle('hide',v!=='play');
+ document.querySelectorAll('#subtabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
+function setGame(g){gameId=g;document.querySelectorAll('#games button').forEach(b=>b.classList.toggle('on',+b.dataset.g===g));
+ $('#rules').innerHTML=RULES[g];
+ $('#mode').options[0].textContent=g===2?'Avec l\'ordinateur comme partenaire (vous = ⚪)':'Contre l\'ordinateur (vous = ⚪)';
+ if(location.origin!=='null'&&location.hash!=='#jeu'+g)history.replaceState(null,'','#jeu'+g);newGame()}
+
+/* ================= Démarrage ================= */
+buildBoard();
+document.querySelectorAll('#games button').forEach(b=>b.addEventListener('click',()=>setGame(+b.dataset.g)));
+document.querySelectorAll('#subtabs button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
+$('#mode').addEventListener('change',e=>{vsAI=e.target.value==='ai';newGame()});
+$('#newBtn').addEventListener('click',newGame);
+$('#undoBtn').addEventListener('click',undo);
+const m=location.hash.match(/jeu([1-4])/);
+setGame(m?+m[1]:1);
+setView(/regles/.test(location.hash)?'rules':'play');
+})();
+</script>
+</body>
+</html>
